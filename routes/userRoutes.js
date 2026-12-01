@@ -60,8 +60,8 @@ router
 
     // 사용자 존재 여부 조회
     try {
-      const sql = 'SELECT * FROM user WHERE userid = ? AND passwd = PASSWORD(?)';
-      const [rows] = await dbConn.query(sql, [userid, passwd]);
+     let sql = 'SELECT * FROM user WHERE userid = ? AND passwd = PASSWORD(?)';
+      let [rows] = await dbConn.query(sql, [userid, passwd]);
 
       if (rows.length === 0) {
         return res.render('login_res', {
@@ -70,7 +70,7 @@ router
         });
       }
 
-      const name = rows[0].name;
+     let name = rows[0].name;
       return res.render('login_res', { error: false, name: name });
     } catch (err) {
       console.error('select 쿼리 실행 오류 발생 : ', err);
@@ -78,4 +78,5 @@ router
     }
   });
 
+  
 module.exports = router;
