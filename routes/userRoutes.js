@@ -46,21 +46,24 @@ router.post('/register', async (req, res) => {
 router
   .route('/login')
   .get((req, res) => {
-    res.render('login'); // 로그인 템플릿 파일명에 맞게 확인하세요
+    res.render('login');
   })
   .post(async (req, res) => {
+    // post data 가져오기
     const { userid, passwd } = req.body;
-
     if (!userid || !passwd) {
       return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
 
+    // mysql 연결 불러오기
+    const dbConn = require('../db/dbConnect');
+
+    // 사용자 존재 여부 조회
     try {
-      const sql = 'SELECT * FROM user WHERE userid = ? AND passwd = ?';
+      const sql = 'SELECT * FROM user WHERE userid = ? AND passwd = PASSWORD(?)';
       const [rows] = await dbConn.query(sql, [userid, passwd]);
 
       if (rows.length === 0) {
-        console.error('로그인 실패');
         return res.render('login_res', {
           error: true,
           msg: '아이디 또는 비밀번호가 일치하지 않습니다.',
@@ -68,12 +71,9 @@ router
       }
 
       const name = rows[0].name;
-      return res.render('login_res', {
-        error: false,
-        name: name,
-      });
-    } catch (error) {
-      console.error('select 쿼리 실행 오류 발생:', error);
+      return res.render('login_res', { error: false, name: name });
+    } catch (err) {
+      console.error('select 쿼리 실행 오류 발생 : ', err);
       return res.status(500).send('쿼리 실행 오류');
     }
   });
