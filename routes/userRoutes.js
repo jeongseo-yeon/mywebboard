@@ -42,32 +42,40 @@ router.post('/register', async (req, res) => {
     return res.status(500).send('쿼리 실행 오류');
   }
 });
-router.route('/login')
-.get((req.res)+>{
-  res.render('register');
 
-})
-.post(async(req,res)=>())
+router
+  .route('/login')
+  .get((req, res) => {
+    res.render('login'); // 로그인 템플릿 파일명에 맞게 확인하세요
+  })
+  .post(async (req, res) => {
+    const { userid, passwd } = req.body;
 
-  const { userid, passwd } = req.body;
-
-  if (!userid || !passwd) {
-    return res.status(400).send('필수값이 입력되지 않았습니다.');
-  }
-let dbConnn = require('../db/dbConnect');
-  // 사용자 존재 여부 조회
-  try {
-    let sql = 'SELECT * FROM user WHERE userid =and passwd='$(passwd) ?';
-    let [rows] = await dbConn.query(Sql);
-
-    if (rows.length == 0) {
-      console.error('로그인 실패');
-      return res.render('longing_res', { error: tur3, msg: ' 아이디 또는 비밀번호가 일치하지 않습니다.'});
+    if (!userid || !passwd) {
+      return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
-      let name = rows[0].name;
-        return res.render('login_res', {error: false. name: name});
-     catch (error) {
-    console.error('select 쿼리 실행 오류 발생:', error);
-    return res.status(500).send('쿼리 실행 오류');
-  }
+
+    try {
+      const sql = 'SELECT * FROM user WHERE userid = ? AND passwd = ?';
+      const [rows] = await dbConn.query(sql, [userid, passwd]);
+
+      if (rows.length === 0) {
+        console.error('로그인 실패');
+        return res.render('login_res', {
+          error: true,
+          msg: '아이디 또는 비밀번호가 일치하지 않습니다.',
+        });
+      }
+
+      const name = rows[0].name;
+      return res.render('login_res', {
+        error: false,
+        name: name,
+      });
+    } catch (error) {
+      console.error('select 쿼리 실행 오류 발생:', error);
+      return res.status(500).send('쿼리 실행 오류');
+    }
+  });
+
 module.exports = router;
